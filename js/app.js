@@ -156,7 +156,7 @@
     }
   }
 
-  const SOLGAE_APPS_SCRIPT_URL = 'https://solgae1981.github.io/solgae-apps/showcase.js?v=1.1.0';
+  const SOLGAE_APPS_SCRIPT_URL = 'https://solgae1981.github.io/solgae-apps/showcase.js?v=1.2.0';
   let solgaeAppsScriptPromise = null;
   let appsReturnView = 'main';
 
