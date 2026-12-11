@@ -13,8 +13,11 @@
   // DOM 요소
   const mainView = document.getElementById('main-view');
   const guideView = document.getElementById('guide-view');
+  const appsView = document.getElementById('apps-view');
+  const solgaeAppsContainer = document.getElementById('solgae-apps-container');
   const guideHeading = document.getElementById('guide-heading');
   const btnOpenGuide = document.getElementById('btn-open-guide');
+  const btnSolgaeApps = document.getElementById('btn-solgae-apps');
   const btnCloseGuide = document.getElementById('btn-close-guide');
 
   const fileInput = document.getElementById('audio-file-input');
@@ -152,11 +155,144 @@
     }
   }
 
+  const SOLGAE_APPS_SCRIPT_URL = 'https://solgae1981.github.io/solgae-apps/showcase.js';
+  let solgaeAppsScriptPromise = null;
+  let appsReturnView = 'main';
+
+  function loadSolgaeAppsScript() {
+    if (window.SolgaeApps && typeof window.SolgaeApps.render === 'function') {
+      return Promise.resolve(window.SolgaeApps);
+    }
+    if (solgaeAppsScriptPromise) {
+      return solgaeAppsScriptPromise;
+    }
+    solgaeAppsScriptPromise = new Promise(function (resolve, reject) {
+      const script = document.createElement('script');
+      script.src = SOLGAE_APPS_SCRIPT_URL;
+      script.async = true;
+      script.onload = function () {
+        if (window.SolgaeApps && typeof window.SolgaeApps.render === 'function') {
+          resolve(window.SolgaeApps);
+        } else {
+          solgaeAppsScriptPromise = null;
+          reject(new Error('SolgaeApps renderer missing'));
+        }
+      };
+      script.onerror = function () {
+        solgaeAppsScriptPromise = null;
+        reject(new Error('Failed to load showcase.js'));
+      };
+      document.head.appendChild(script);
+    });
+    return solgaeAppsScriptPromise;
+  }
+
+  function updateAppsHash(showApps) {
+    const nextHash = showApps ? '#apps' : '';
+    const curHash = window.location.hash || '';
+    if (curHash === nextHash) {
+      return;
+    }
+    try {
+      if (nextHash) {
+        history.pushState(null, '', nextHash);
+      } else {
+        history.pushState(null, '', window.location.pathname + window.location.search);
+      }
+    } catch (_err) {
+      if (nextHash) {
+        window.location.hash = nextHash;
+      }
+    }
+  }
+
+  function openAppsView(options) {
+    if (!appsView || !solgaeAppsContainer) {
+      return;
+    }
+    const opts = options || {};
+    const fromGuide = Boolean(opts.fromGuide);
+    const updateHash = opts.updateHash !== false;
+    const moveFocus = opts.moveFocus !== false;
+
+    appsReturnView = fromGuide ? 'guide' : 'main';
+    if (mainView) mainView.hidden = true;
+    if (guideView) guideView.hidden = true;
+    appsView.hidden = false;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (updateHash) {
+      updateAppsHash(true);
+    }
+
+    loadSolgaeAppsScript()
+      .then(function (api) {
+        return api.render(solgaeAppsContainer, {
+          appId: 'chord-capture',
+          closeLabel: '닫기',
+          onClose: function () {
+            closeAppsView({ updateHash: true });
+          },
+        });
+      })
+      .then(function (headingEl) {
+        if (moveFocus && headingEl) {
+          focusElementSafely(headingEl);
+        }
+      })
+      .catch(function () {
+        solgaeAppsContainer.innerHTML = '';
+        const h2 = document.createElement('h2');
+        h2.className = 'block-heading';
+        h2.tabIndex = -1;
+        h2.textContent = "'솔개의 공방' 소개 페이지";
+        const p = document.createElement('p');
+        p.className = 'guide-text';
+        p.textContent = '프로그램 목록을 불러오지 못했습니다. 인터넷 연결 상태를 확인한 뒤 다시 시도해 주세요.';
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'action-btn action-btn--primary';
+        closeBtn.textContent = '닫기';
+        closeBtn.addEventListener('click', function () {
+          closeAppsView({ updateHash: true });
+        });
+        solgaeAppsContainer.appendChild(h2);
+        solgaeAppsContainer.appendChild(p);
+        solgaeAppsContainer.appendChild(closeBtn);
+        if (moveFocus) {
+          focusElementSafely(h2);
+        }
+      });
+  }
+
+  function closeAppsView(options) {
+    if (!appsView) {
+      return;
+    }
+    const opts = options || {};
+    const updateHash = opts.updateHash !== false;
+    appsView.hidden = true;
+    if (updateHash) {
+      updateAppsHash(false);
+    }
+    if (appsReturnView === 'guide' && guideView) {
+      if (mainView) mainView.hidden = true;
+      guideView.hidden = false;
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      focusElementSafely(btnSolgaeApps || guideHeading);
+    } else {
+      if (guideView) guideView.hidden = true;
+      if (mainView) mainView.hidden = false;
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      focusElementSafely(btnOpenGuide);
+    }
+  }
+
   // 사용방법 및 앱 소개 화면 전환
   function openGuide() {
     if (!mainView || !guideView) {
       return;
     }
+    if (appsView) appsView.hidden = true;
     mainView.hidden = true;
     guideView.hidden = false;
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -167,6 +303,7 @@
     if (!mainView || !guideView) {
       return;
     }
+    if (appsView) appsView.hidden = true;
     guideView.hidden = true;
     mainView.hidden = false;
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -481,6 +618,11 @@
   if (btnOpenGuide) {
     btnOpenGuide.addEventListener('click', openGuide);
   }
+  if (btnSolgaeApps) {
+    btnSolgaeApps.addEventListener('click', function () {
+      openAppsView({ fromGuide: true, updateHash: true, moveFocus: true });
+    });
+  }
   if (btnCloseGuide) {
     btnCloseGuide.addEventListener('click', closeGuide);
   }
@@ -544,13 +686,37 @@
     });
   });
 
-  // Esc 키로 사용방법 및 앱 소개 닫기
+  // Esc 키로 사용방법 및 앱 소개 / 솔개의 공방 프로그램들 닫기
   document.addEventListener('keydown', function (ev) {
+    if (appsView && !appsView.hidden && ev.key === 'Escape') {
+      ev.preventDefault();
+      closeAppsView({ updateHash: true });
+      return;
+    }
     if (guideView && !guideView.hidden && ev.key === 'Escape') {
       ev.preventDefault();
       closeGuide();
     }
   });
+
+  function syncAppsRouteFromHash(moveFocus) {
+    const isAppsHash = (window.location.hash || '').trim().toLowerCase() === '#apps';
+    if (isAppsHash) {
+      if (appsView && appsView.hidden) {
+        openAppsView({ fromGuide: false, updateHash: false, moveFocus: moveFocus });
+      }
+    } else if (appsView && !appsView.hidden) {
+      closeAppsView({ updateHash: false });
+    }
+  }
+
+  window.addEventListener('hashchange', function () {
+    syncAppsRouteFromHash(true);
+  });
+  window.addEventListener('popstate', function () {
+    syncAppsRouteFromHash(true);
+  });
+  syncAppsRouteFromHash(false);
 
   // PWA 오프라인 서비스 워커 등록 (http/https 환경 전용)
   if (

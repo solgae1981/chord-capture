@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0e1118">
+  <meta name="app-version" content="v1.0">
   <meta name="description" content="음악 및 동영상 파일의 코드 진행과 진행형식을 분석해 조성 변환과 한글 텍스트 악보로 저장하는 웹앱">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -157,6 +158,10 @@
     <div id="guide-view" class="view-panel" role="presentation" hidden>
       <h2 id="guide-heading" class="block-heading" tabindex="-1">사용방법 및 앱 소개</h2>
 
+      <button type="button" id="btn-solgae-apps" class="action-btn action-btn--subtle">
+        솔개의 공방 프로그램들
+      </button>
+
       <div class="guide-card" role="presentation">
         <h3 class="guide-subheading">코드 캡처(Chord Capture) 소개</h3>
         <p class="guide-text">
@@ -201,6 +206,11 @@
       <button type="button" id="btn-close-guide" class="action-btn action-btn--primary">
         닫기
       </button>
+    </div>
+
+    <!-- 솔개의 공방 프로그램들 (#apps) -->
+    <div id="apps-view" class="view-panel" role="presentation" hidden>
+      <div id="solgae-apps-container" role="presentation"></div>
     </div>
 
     <footer class="app-footer">
