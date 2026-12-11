@@ -1,0 +1,14 @@
+# 로컬 참고용 원본 및 개발 문서 (GitHub Pages 배포 제외)
+analyzer.py
+youtube.py
+*개발노트*.txt
+error.log
+
+# 로컬 테스트/백업/환경 폴더
+backup/
+sample/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

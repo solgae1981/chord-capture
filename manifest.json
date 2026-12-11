@@ -1,0 +1,31 @@
+{
+  "name": "코드 캡처(Chord Capture)",
+  "short_name": "코드 캡처",
+  "description": "음악 및 동영상 파일의 코드 진행과 진행형식을 분석하고 조성 변환 및 한글 텍스트 악보로 저장하는 웹앱",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e1118",
+  "theme_color": "#0e1118",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
