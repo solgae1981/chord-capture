@@ -15,6 +15,7 @@
   const guideView = document.getElementById('guide-view');
   const appsView = document.getElementById('apps-view');
   const solgaeAppsContainer = document.getElementById('solgae-apps-container');
+  const appFooter = document.querySelector('.app-footer');
   const guideHeading = document.getElementById('guide-heading');
   const btnOpenGuide = document.getElementById('btn-open-guide');
   const btnSolgaeApps = document.getElementById('btn-solgae-apps');
@@ -155,7 +156,7 @@
     }
   }
 
-  const SOLGAE_APPS_SCRIPT_URL = 'https://solgae1981.github.io/solgae-apps/showcase.js';
+  const SOLGAE_APPS_SCRIPT_URL = 'https://solgae1981.github.io/solgae-apps/showcase.js?v=1.1.0';
   let solgaeAppsScriptPromise = null;
   let appsReturnView = 'main';
 
@@ -219,6 +220,7 @@
     if (mainView) mainView.hidden = true;
     if (guideView) guideView.hidden = true;
     appsView.hidden = false;
+    if (appFooter) appFooter.hidden = true;
     window.scrollTo({ top: 0, behavior: 'auto' });
     if (updateHash) {
       updateAppsHash(true);
@@ -271,6 +273,7 @@
     const opts = options || {};
     const updateHash = opts.updateHash !== false;
     appsView.hidden = true;
+    if (appFooter) appFooter.hidden = false;
     if (updateHash) {
       updateAppsHash(false);
     }
@@ -293,6 +296,7 @@
       return;
     }
     if (appsView) appsView.hidden = true;
+    if (appFooter) appFooter.hidden = false;
     mainView.hidden = true;
     guideView.hidden = false;
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -304,6 +308,7 @@
       return;
     }
     if (appsView) appsView.hidden = true;
+    if (appFooter) appFooter.hidden = false;
     guideView.hidden = true;
     mainView.hidden = false;
     window.scrollTo({ top: 0, behavior: 'auto' });
